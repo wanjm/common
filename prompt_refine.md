@@ -1,3 +1,8 @@
+## 2026-11-27 23:03:15
+
+1. where is the code that wechatId is "';
+2. Where is the code that sets wechatId to an empty string?;
+
 ## 2026-11-27 23:01:50
 
 1. show me the login request in lang_mini, what the request will like?;
