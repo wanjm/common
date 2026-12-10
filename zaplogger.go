@@ -5,7 +5,7 @@ package common
 
 import (
 	"context"
-	"fmt"
+	"os"
 	"time"
 
 	"go.uber.org/zap"
@@ -16,23 +16,25 @@ var selfLogger *zap.Logger
 
 type LogField = zap.Field
 
-func InitLogger() *zap.Logger {
+// InitLogger 初始化全局日志。daily 为空时写到标准输出，否则写入该按天文件。
+func InitLogger(daily *DailyFile) *zap.Logger {
 	if selfLogger != nil {
 		return selfLogger
 	}
-	zconfig := zap.NewDevelopmentConfig()
-	zconfig.EncoderConfig.EncodeTime = func(t time.Time, enc zapcore.PrimitiveArrayEncoder) {
+	var out zapcore.WriteSyncer = zapcore.AddSync(os.Stdout)
+	if daily != nil {
+		out = zapcore.AddSync(daily)
+	}
+	encCfg := zap.NewDevelopmentEncoderConfig()
+	encCfg.EncodeTime = func(t time.Time, enc zapcore.PrimitiveArrayEncoder) {
 		enc.AppendString(t.Format("2006/01/02 15:04:05"))
 	}
-	var err error
-	// selfLogger, err = zap.NewProduction()
-	logger, err := zconfig.Build()
-	if err != nil {
-		fmt.Printf("init logger failed: %v\n", err)
-	}
-	selfLogger = logger.WithOptions(
+	core := zapcore.NewCore(zapcore.NewConsoleEncoder(encCfg), out, zapcore.DebugLevel)
+	selfLogger = zap.New(core,
 		zap.AddCaller(),
 		zap.AddCallerSkip(1),
+		zap.Development(),
+		zap.ErrorOutput(zapcore.AddSync(os.Stderr)),
 	)
 	zap.ReplaceGlobals(selfLogger)
 	return selfLogger

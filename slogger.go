@@ -5,6 +5,7 @@ package common
 
 import (
 	"context"
+	"io"
 	"log/slog"
 	"os"
 )
@@ -13,9 +14,14 @@ var selfLogger *slog.Logger
 
 type LogField = any
 
-func InitLogger() *slog.Logger {
+// InitLogger 初始化全局日志。daily 为空时写到标准输出，否则写入该按天文件。
+func InitLogger(daily *DailyFile) *slog.Logger {
 	if selfLogger == nil {
-		selfLogger = slog.New(slog.NewJSONHandler(os.Stdout, nil))
+		var w io.Writer = os.Stdout
+		if daily != nil {
+			w = daily
+		}
+		selfLogger = slog.New(slog.NewJSONHandler(w, nil))
 	}
 	return selfLogger
 }

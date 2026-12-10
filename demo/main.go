@@ -16,7 +16,7 @@ func main() {
 	var p = flag.Bool("p", false, "producer")
 	var s = flag.Bool("s", false, "simple mode")
 	flag.Parse()
-	common.InitLogger()
+	common.InitLogger(nil)
 	if *s {
 		if *p {
 			fmt.Printf("producer\n")
