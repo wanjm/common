@@ -101,7 +101,7 @@ func Int(key string, val int) LogField {
 	return zap.Int(key, val)
 }
 func Err(err error) LogField {
-	return zap.String("error", err.Error())
+	return zap.Error(err)
 }
 
 func Any(key string, val any) LogField {
